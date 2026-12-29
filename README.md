@@ -27,10 +27,6 @@ All processing happens locally in your browser. No data collection, no telemetry
 - No external libraries
 - No tracking or analytics
 
-## Screenshot
-
-> Screenshot placeholder — add an image showing the extension active on ChatGPT before the first public release.
-
 ## Requirements
 
 - **Firefox Desktop 142 or later**
