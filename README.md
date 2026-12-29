@@ -5,6 +5,12 @@
 ![Manifest](https://img.shields.io/badge/Manifest-V3-blue.svg)
 ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-lint-green.svg)
 
+Version **1.0.1** — Mozilla AMO approved and signed (unlisted distribution).
+
+## Original project and attribution
+
+This repository is a maintained fork of [ChatGPT Finish Notifier by borrellocoin](https://github.com/borrellocoin/chatgpt-finish-notifier). The original project and its author are credited; this fork contains subsequent maintenance, English-language cleanup, and compatibility fixes. The original MIT license and copyright notice are retained.
+
 Firefox extension (Manifest V3) that plays a sound when ChatGPT finishes generating a complete response on [chatgpt.com](https://chatgpt.com).
 
 All processing happens locally in your browser. No data collection, no telemetry, no remote servers.
@@ -88,7 +94,7 @@ Same steps as temporary installation. Useful while developing or testing local c
 
 For everyday use, install a **Mozilla-signed** `.xpi`:
 
-1. Download `ChatGPT_Finish_Notifier.xpi` from the project releases page once published.
+1. For the maintainer's unlisted AMO release, open the add-on in the [AMO Developer Hub](https://addons.mozilla.org/developers/), go to **Manage Status & Versions**, select version **1.0.1**, then click the `.xpi` filename in the **Files** table. The filename itself is the download link; there may be no separate Download button.
 2. Open Firefox and go to `about:addons`.
 3. Open the gear menu and choose **Install Add-on From File**.
 4. Select the downloaded `.xpi` file.
@@ -141,7 +147,7 @@ Recommended duration: **0.2 – 1 second**.
 4. Look for:
 
    ```
-   [ChatGPT Finish Notifier] Attivo su https://chatgpt.com/...
+   [ChatGPT Finish Notifier] Active on https://chatgpt.com/...
    ```
 
 ### Check generation detection
@@ -156,7 +162,7 @@ document.querySelectorAll('.result-streaming');
 ### Expected completion log
 
 ```
-[ChatGPT Finish Notifier] Generazione completata: suono riprodotto.
+[ChatGPT Finish Notifier] Generation completed: sound played.
 ```
 
 ### Common issues
@@ -197,10 +203,10 @@ No. The extension plays the sound once per completed response.
 
 ## Roadmap
 
-- [ ] Publish repository on GitHub
-- [ ] Submit signed build to Mozilla Add-ons (AMO)
+- [x] Publish repository on GitHub
+- [x] Submit signed build to Mozilla Add-ons (AMO) — version 1.0.1 approved and signed
 - [ ] Add release screenshot to README
-- [ ] Add `homepage_url` to `manifest.json` after repository publication
+- [x] Set `homepage_url` in `manifest.json` to this maintained fork
 - [ ] Monitor ChatGPT DOM changes and update selectors if needed
 
 ## Contributing

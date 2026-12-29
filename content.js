@@ -1,10 +1,10 @@
 /**
  * ChatGPT Finish Notifier
  *
- * Content script iniettato su https://chatgpt.com/*
- * Rileva l'inizio e la fine della generazione di una risposta tramite
- * MutationObserver (nessun polling) e riproduce un suono una sola volta
- * al termine di ogni risposta.
+ * Content script injected into https://chatgpt.com/*
+ * Detects when response generation starts and finishes using
+ * MutationObserver (no polling), and plays a sound once
+ * when each response is complete.
  */
 
 (function () {
@@ -13,33 +13,36 @@
   const LOG_PREFIX = "[ChatGPT Finish Notifier]";
   const END_CONFIRM_MS = 150;
 
-  // API WebExtension (Firefox usa `browser`, Chrome usa `chrome`)
-  const runtime = typeof browser !== "undefined" ? browser : chrome;
+  // WebExtension API (Firefox uses `browser`; Chrome uses `chrome`).
+  const runtime = typeof browser !== "undefined" ? browser.runtime : chrome.runtime;
 
   // ---------------------------------------------------------------------------
-  // Stato
+  // State
   // ---------------------------------------------------------------------------
 
-  /** true mentre ChatGPT sta generando una risposta */
+  /** true while ChatGPT is generating a response */
   let isGenerating = false;
 
-  /** evita di riprodurre il suono due volte per la stessa risposta */
+  /** prevents the sound from playing twice for the same response */
   let soundPlayed = false;
 
-  /** elemento audio riutilizzato */
+  /** reusable audio element */
   let audioElement = null;
 
-  /** timer per confermare la fine (evita falsi positivi DOM) */
+  /** timer used to confirm generation has ended (avoids transient DOM false positives) */
   let endConfirmTimer = null;
 
-  /** evita controlli ridondanti nello stesso frame */
+  /** prevents redundant checks within the same frame */
   let checkScheduled = false;
 
   // ---------------------------------------------------------------------------
-  // Selettori multipli per resistere a piccoli cambiamenti del DOM
+  // Multiple selectors to tolerate minor DOM changes
   // ---------------------------------------------------------------------------
 
   const STOP_BUTTON_SELECTORS = [
+    // Current ChatGPT composer control (confirmed from the live DOM).
+    'button[data-composer-primary-action][aria-label="Stop"]',
+    'button[aria-label="Stop"]',
     'button[aria-label="Stop generating"]',
     'button[aria-label*="Stop generat"]',
     'button[data-testid="stop-button"]',
@@ -60,14 +63,14 @@
     '[data-testid*="reasoning"]',
   ];
 
-  const STOP_LABEL_PATTERN = /stop\s*(generat|stream|ping)|停止|中止/i;
+  const STOP_LABEL_PATTERN = /^\s*stop(?:\s+(?:generating|streaming))?\s*$|停止|中止/i;
 
   // ---------------------------------------------------------------------------
-  // Utilità DOM
+  // DOM utilities
   // ---------------------------------------------------------------------------
 
   /**
-   * Verifica se un elemento è visibile e interattivo nella pagina.
+   * Checks whether an element is visible and interactive on the page.
    */
   function isVisible(element) {
     if (!element || !element.isConnected) {
@@ -88,10 +91,10 @@
   }
 
   /**
-   * Restituisce true se esiste almeno un indicatore affidabile di generazione.
+   * Returns true if at least one reliable generation indicator exists.
    */
   function isGenerationActive() {
-    // 1) Pulsante "Stop generating" (indicatore principale)
+    // 1) "Stop generating" button (primary indicator)
     for (const selector of STOP_BUTTON_SELECTORS) {
       for (const button of document.querySelectorAll(selector)) {
         if (isVisible(button)) {
@@ -100,7 +103,7 @@
       }
     }
 
-    // 2) Fallback: etichette dei pulsanti visibili
+    // 2) Fallback: labels of visible buttons
     for (const button of document.querySelectorAll("button")) {
       const label =
         button.getAttribute("aria-label") || button.textContent || "";
@@ -109,7 +112,7 @@
       }
     }
 
-    // 3) Classe result-streaming sulle risposte dell'assistente
+    // 3) result-streaming class on assistant responses
     for (const selector of STREAMING_SELECTORS) {
       for (const element of document.querySelectorAll(selector)) {
         if (isVisible(element)) {
@@ -118,7 +121,7 @@
       }
     }
 
-    // 4) Indicatori di attività (thinking, reasoning, aria-busy)
+    // 4) Activity indicators (thinking, reasoning, aria-busy)
     for (const selector of ACTIVITY_SELECTORS) {
       for (const element of document.querySelectorAll(selector)) {
         if (isVisible(element)) {
@@ -135,7 +138,7 @@
   // ---------------------------------------------------------------------------
 
   /**
-   * Riproduce ding.mp3 una sola volta.
+   * Plays ding.mp3 once.
    */
   function playNotificationSound() {
     try {
@@ -149,20 +152,20 @@
 
       if (playPromise) {
         playPromise.catch((error) => {
-          console.debug(LOG_PREFIX, "Riproduzione audio bloccata:", error.message);
+          console.debug(LOG_PREFIX, "Audio playback blocked:", error.message);
         });
       }
     } catch (error) {
-      console.debug(LOG_PREFIX, "Errore durante la riproduzione:", error.message);
+      console.debug(LOG_PREFIX, "Error while playing audio:", error.message);
     }
   }
 
   // ---------------------------------------------------------------------------
-  // Macchina a stati
+  // State machine
   // ---------------------------------------------------------------------------
 
   /**
-   * Gestisce le transizioni inizio/fine generazione.
+   * Handles generation start/end transitions.
    */
   function onGenerationStarted() {
     if (endConfirmTimer) {
@@ -170,7 +173,7 @@
       endConfirmTimer = null;
     }
 
-    // Nuova risposta: reset automatico dello stato
+    // New response: reset the state automatically
     if (!isGenerating) {
       soundPlayed = false;
     }
@@ -179,8 +182,8 @@
   }
 
   /**
-   * Conferma la fine della generazione dopo una breve pausa,
-   * per ignorare mutazioni DOM transitorie.
+   * Confirms that generation has ended after a short pause,
+   * ignoring transient DOM mutations.
    */
   function scheduleGenerationEnd() {
     if (endConfirmTimer) {
@@ -190,7 +193,7 @@
     endConfirmTimer = setTimeout(() => {
       endConfirmTimer = null;
 
-      // Se nel frattempo è ripartita una generazione, non fare nulla
+      // If generation has restarted in the meantime, do nothing
       if (isGenerationActive()) {
         return;
       }
@@ -203,12 +206,12 @@
       isGenerating = false;
       soundPlayed = true;
       playNotificationSound();
-      console.debug(LOG_PREFIX, "Generazione completata: suono riprodotto.");
+      console.debug(LOG_PREFIX, "Generation completed: sound played.");
     }, END_CONFIRM_MS);
   }
 
   /**
-   * Valuta lo stato corrente e aggiorna la macchina a stati.
+   * Evaluates the current state and updates the state machine.
    */
   function evaluateGenerationState() {
     const active = isGenerationActive();
@@ -224,7 +227,7 @@
   }
 
   /**
-   * Raggruppa più mutazioni DOM in un singolo controllo per frame.
+   * Groups multiple DOM mutations into a single check per frame.
    */
   function scheduleCheck() {
     if (checkScheduled) {
@@ -262,12 +265,12 @@
       ],
     });
 
-    // Controllo iniziale (es. pagina già in generazione al caricamento)
+    // Initial check (e.g. if the page is already generating when it loads)
     scheduleCheck();
   }
 
   // ---------------------------------------------------------------------------
-  // Avvio
+  // Startup
   // ---------------------------------------------------------------------------
 
   function init() {
@@ -276,7 +279,7 @@
       return;
     }
 
-    console.info(LOG_PREFIX, "Attivo su", location.href);
+    console.info(LOG_PREFIX, "Active on", location.href);
     startObserver();
   }
 
