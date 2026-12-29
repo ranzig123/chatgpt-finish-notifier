@@ -13,7 +13,7 @@
   const LOG_PREFIX = "[ChatGPT Finish Notifier]";
   const END_CONFIRM_MS = 150;
 
-  // API WebExtension (Firefox usa `browser`, Chrome usa `chrome`)
+  // WebExtension API (Firefox uses `browser`; Chrome uses `chrome`).
   const runtime = typeof browser !== "undefined" ? browser.runtime : chrome.runtime;
 
   // ---------------------------------------------------------------------------
