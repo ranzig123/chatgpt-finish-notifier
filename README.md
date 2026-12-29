@@ -202,7 +202,7 @@ No. The extension plays the sound once per completed response.
 - [x] Publish repository on GitHub
 - [x] Submit signed build to Mozilla Add-ons (AMO) — version 1.0.1 approved and signed
 - [ ] Add release screenshot to README
-- [ ] Add `homepage_url` to `manifest.json` after repository publication
+- [x] Set `homepage_url` in `manifest.json` to this maintained fork
 - [ ] Monitor ChatGPT DOM changes and update selectors if needed
 
 ## Contributing
