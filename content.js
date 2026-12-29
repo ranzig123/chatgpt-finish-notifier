@@ -14,7 +14,7 @@
   const END_CONFIRM_MS = 150;
 
   // API WebExtension (Firefox usa `browser`, Chrome usa `chrome`)
-  const runtime = typeof browser !== "undefined" ? browser : chrome;
+  const runtime = typeof browser !== "undefined" ? browser.runtime : chrome.runtime;
 
   // ---------------------------------------------------------------------------
   // Stato
