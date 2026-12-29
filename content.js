@@ -40,6 +40,9 @@
   // ---------------------------------------------------------------------------
 
   const STOP_BUTTON_SELECTORS = [
+    // Current ChatGPT composer control (confirmed from the live DOM).
+    'button[data-composer-primary-action][aria-label="Stop"]',
+    'button[aria-label="Stop"]',
     'button[aria-label="Stop generating"]',
     'button[aria-label*="Stop generat"]',
     'button[data-testid="stop-button"]',
@@ -60,7 +63,7 @@
     '[data-testid*="reasoning"]',
   ];
 
-  const STOP_LABEL_PATTERN = /stop\s*(generat|stream|ping)|停止|中止/i;
+  const STOP_LABEL_PATTERN = /^\s*stop(?:\s+(?:generating|streaming))?\s*$|停止|中止/i;
 
   // ---------------------------------------------------------------------------
   // Utilità DOM
