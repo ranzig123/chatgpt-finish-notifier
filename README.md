@@ -7,6 +7,8 @@
 
 Version **1.0.1** — Mozilla AMO approved and signed (unlisted distribution).
 
+**[Download the signed Firefox XPI (1.0.1)](https://github.com/ranzig123/chatgpt-finish-notifier/releases/download/v1.0.1/chatgpt-finish-notifier-1.0.1.xpi)** · [Release notes](https://github.com/ranzig123/chatgpt-finish-notifier/releases/tag/v1.0.1)
+
 ## Original project and attribution
 
 This repository is a maintained fork of [ChatGPT Finish Notifier by borrellocoin](https://github.com/borrellocoin/chatgpt-finish-notifier). The original project and its author are credited; this fork contains subsequent maintenance, English-language cleanup, and compatibility fixes. The original MIT license and copyright notice are retained.
