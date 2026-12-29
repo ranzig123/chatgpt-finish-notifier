@@ -7,6 +7,10 @@
 
 Version **1.0.1** — Mozilla AMO approved and signed (unlisted distribution).
 
+## Original project and attribution
+
+This repository is a maintained fork of [ChatGPT Finish Notifier by borrellocoin](https://github.com/borrellocoin/chatgpt-finish-notifier). The original project and its author are credited; this fork contains subsequent maintenance, English-language cleanup, and compatibility fixes. The original MIT license and copyright notice are retained.
+
 Firefox extension (Manifest V3) that plays a sound when ChatGPT finishes generating a complete response on [chatgpt.com](https://chatgpt.com).
 
 All processing happens locally in your browser. No data collection, no telemetry, no remote servers.
