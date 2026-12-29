@@ -5,7 +5,7 @@
   "version": "1.0.1",
   "description": "Plays a notification sound when ChatGPT finishes generating a response. Runs entirely locally using a MutationObserver with no data collection, telemetry, tracking, or external communication.",
   "author": "DeepWarrior",
-  "homepage_url": "https://github.com/borrellocoin/chatgpt-finish-notifier",
+  "homepage_url": "https://github.com/ranzig123/chatgpt-finish-notifier",
   "developer": {
     "name": "DeepWarrior"
   },
